@@ -1,0 +1,20 @@
+{
+    "name": "9dreams/temi-stagionali",
+    "description": "Temi stagionali per siti Laravel: neve che si posa, orsetti, slitta, presepe a tappe e altre animazioni leggere.",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.3",
+        "illuminate/support": "^12.0|^13.0"
+    },
+    "require-dev": {
+        "laravel/pint": "^1.18",
+        "orchestra/testbench": "^10.0|^11.0",
+        "phpunit/phpunit": "^11.5|^12.0"
+    },
+    "autoload": { "psr-4": { "TemiStagionali\\": "src/" } },
+    "autoload-dev": { "psr-4": { "TemiStagionali\\Tests\\": "tests/" } },
+    "extra": { "laravel": { "providers": ["TemiStagionali\\TemiStagionaliServiceProvider"] } },
+    "scripts": { "test": "phpunit" },
+    "config": { "sort-packages": true }
+}

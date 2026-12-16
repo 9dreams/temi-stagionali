@@ -1,0 +1,10 @@
+/tests export-ignore
+/resources/js export-ignore
+/build.js export-ignore
+/package.json export-ignore
+/package-lock.json export-ignore
+/phpunit.xml export-ignore
+/CLAUDE.md export-ignore
+/.gitignore export-ignore
+/.gitattributes export-ignore
+/dist/** -diff linguist-generated
