@@ -44,15 +44,9 @@ class TemaStagionale extends Component
         ?bool $anteprima = null,
     ) {
         $config = (array) config('temi-stagionali');
-        $richiesto = request()->query('tema');
-        $inAnteprima = ($anteprima ?? $config['anteprima']) && is_string($richiesto) && isset(Temi::TEMI[$richiesto]);
-
-        $tema = match (true) {
-            $inAnteprima => $richiesto,
-            $tema !== null => $tema,
-            Temi::nelPeriodo($config['dal'], $config['al']) => (string) $config['tema'],
-            default => '',
-        };
+        $richiesto = Temi::inAnteprima($anteprima);
+        $inAnteprima = $richiesto !== null;
+        $tema = $richiesto ?? $tema ?? Temi::delPeriodo() ?? '';
 
         $velocita = $velocitaNeve ?? (int) $config['velocita_neve'];
 

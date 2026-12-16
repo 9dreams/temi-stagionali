@@ -45,6 +45,35 @@ final class Temi
         6 => ['Veloce', 'Bianco quasi subito.'],
     ];
 
+    /**
+     * Il tema acceso adesso secondo la configurazione (o l'anteprima), o null. Serve ai siti che
+     * cambiano altro insieme al tema, per esempio passando allo sfondo scuro.
+     */
+    public static function attivo(): ?string
+    {
+        return self::inAnteprima() ?? self::delPeriodo();
+    }
+
+    /** Il tema della configurazione, se oggi è nel suo periodo. */
+    public static function delPeriodo(): ?string
+    {
+        $tema = (string) config('temi-stagionali.tema');
+
+        return isset(self::TEMI[$tema]) && self::nelPeriodo(config('temi-stagionali.dal'), config('temi-stagionali.al'))
+            ? $tema
+            : null;
+    }
+
+    /** Il tema chiesto con ?tema=…, se l'anteprima è permessa (null = come da configurazione). */
+    public static function inAnteprima(?bool $permessa = null): ?string
+    {
+        $tema = request()->query('tema');
+
+        return ($permessa ?? config('temi-stagionali.anteprima')) && is_string($tema) && isset(self::TEMI[$tema])
+            ? $tema
+            : null;
+    }
+
     public static function oggi(): CarbonInterface
     {
         return now(config('temi-stagionali.fuso', 'Europe/Rome'));

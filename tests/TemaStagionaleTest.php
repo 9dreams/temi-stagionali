@@ -2,6 +2,7 @@
 
 namespace TemiStagionali\Tests;
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
 use Orchestra\Testbench\TestCase;
@@ -97,6 +98,27 @@ class TemaStagionaleTest extends TestCase
         $this->get('/pagina?tema=christmas&numero=altro')->assertSee('data-numero=""', false);
         $this->get('/pagina?tema[]=christmas&numero[]=befana')->assertOk()->assertDontSee('tema-stagionale', false);
         $this->get('/pagina?tema=altro')->assertDontSee('tema-stagionale', false);
+    }
+
+    public function test_il_tema_attivo_segue_periodo_e_anteprima(): void
+    {
+        $attivo = function (string $indirizzo = '/'): ?string {
+            $this->app->instance('request', Request::create($indirizzo));
+
+            return Temi::attivo();
+        };
+
+        $this->assertSame('christmas', $attivo());
+        $this->oggi('2027-01-07');
+        $this->assertNull($attivo());
+        $this->assertNull($attivo('/?tema=easter'));
+
+        config(['temi-stagionali.anteprima' => true]);
+        $this->assertSame('easter', $attivo('/?tema=easter'));
+        $this->assertNull($attivo('/?tema=altro'));
+
+        config(['temi-stagionali.tema' => '', 'temi-stagionali.dal' => '']);
+        $this->assertNull($attivo());
     }
 
     public function test_lo_script_e_i_suoi_pezzi_si_scaricano(): void

@@ -84,6 +84,14 @@ Ogni attributo passato al componente vale al posto della configurazione:
 
 Con `tema` passato dal sito il periodo della configurazione non conta. Per costruire il pannello ci sono i cataloghi con etichette e descrizioni: `Temi::TEMI`, `Temi::ATTRAZIONI`, `Temi::TAPPE_PRESEPE`, `Temi::VELOCITA_NEVE` (classe `TemiStagionali\Temi`).
 
+### Cambiare altro insieme al tema
+
+`Temi::attivo()` dice quale tema è acceso adesso secondo la configurazione (anteprima compresa), oppure `null`. Per esempio, per passare allo scuro a Natale:
+
+```blade
+<html @class(['dark' => \TemiStagionali\Temi::attivo() === 'christmas'])>
+```
+
 ## Anteprima e prove
 
 - `/?tema=christmas` mostra tutte le attrazioni accese, senza guardare le date.
