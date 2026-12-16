@@ -7,6 +7,7 @@
 // calze restano sulla pagina, in coordinate del documento, solo in posti liberi da testi e
 // immagini (findSpot); al massimo MAX_LEFTOVERS, i più vecchi spariscono. Un clic li apre.
 
+import { misuraPalco, salePalco } from './palco.js';
 import { NATIVITY_STAGES, presepe } from './presepe.js';
 
 const rand = (min, max) => min + Math.random() * (max - min);
@@ -40,7 +41,7 @@ function actor(html, css) {
     el.innerHTML = html;
     const svg = el.querySelector('svg');
     if (svg) svg.style.cssText = 'width:100%;height:100%;display:block;overflow:visible';
-    document.body.appendChild(el);
+    salePalco(el);
 
     return el;
 }
@@ -85,15 +86,14 @@ function isFree(x, y, size) {
 }
 
 // Posto libero (coordinate della finestra) per un oggetto di lato "size", dentro l'area
-// indicata in frazioni dell'altezza; null se non se ne trova uno.
+// indicata in frazioni dell'altezza del palco; null se non se ne trova uno.
 function findSpot(size, fromY, toY) {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
+    const { w, h, left } = misuraPalco();
     for (let i = 0; i < 90; i++) {
-        const x = rand(16, w - size - 16);
+        const x = left + rand(16, w - size - 16);
         const y = rand(h * fromY, Math.max(h * fromY, h * toY - size));
         // Lontano dal bottoncino degli effetti, in basso a sinistra.
-        if (x < 80 && y + size > h - 80) continue;
+        if (x - left < 80 && y + size > h - 80) continue;
         if (isFree(x, y, size)) return { x, y };
     }
 
@@ -327,8 +327,7 @@ async function slitta(stage, gen) {
     const width = 300 * scale;
     const height = 110 * scale;
     const dir = Math.random() < 0.5 ? 1 : -1;
-    const w = window.innerWidth;
-    const h = window.innerHeight;
+    const { w, h, left } = misuraPalco();
     const el = actor(sleighSvg(), `position:fixed;left:0;top:0;width:${width}px;height:${height}px;z-index:37;pointer-events:none;will-change:transform`);
     const legsA = el.querySelectorAll('.x-legs-a');
     const legsB = el.querySelectorAll('.x-legs-b');
@@ -366,7 +365,7 @@ async function slitta(stage, gen) {
             flying.push(sendLeftover(stage, gen, {
                 html: giftSvg(),
                 size,
-                from: { x: rearX, y: y + 40 * scale },
+                from: { x: left + rearX, y: y + 40 * scale },
                 spot: findSpot(size, 0.32, 0.95),
                 duration: rand(95, 130),
                 spin: dir,
@@ -419,8 +418,7 @@ function climberSvg() {
 async function babbo(stage, gen) {
     const mobile = isMobile();
     const size = mobile ? 72 : 100;
-    const w = window.innerWidth;
-    const h = window.innerHeight;
+    const { w, h } = misuraPalco();
     const ropeX = Math.round(rand(Math.max(110, w * 0.12), w - size));
 
     const rope = actor('', `position:fixed;left:${ropeX - 2}px;top:0;width:4px;height:0;z-index:36;pointer-events:none;border-radius:2px;background:repeating-linear-gradient(160deg,#d8b170 0 5px,#a47a3f 5px 9px);box-shadow:0 0 3px rgba(0,0,0,.4)`);
@@ -686,8 +684,7 @@ async function befana(stage, gen) {
     const mobile = isMobile();
     const size = mobile ? 76 : 108;
     const height = size * 1.25;
-    const w = window.innerWidth;
-    const h = window.innerHeight;
+    const { w, h, left } = misuraPalco();
     const dir = Math.random() < 0.5 ? 1 : -1;
     const el = actor(befanaSvg(), `position:fixed;left:0;top:0;width:${size}px;height:${height}px;z-index:36;pointer-events:none;will-change:transform`);
     const part = (sel, origin) => {
@@ -727,7 +724,7 @@ async function befana(stage, gen) {
                 el.dataset.thrown = '1';
                 const big = Math.random() < 0.25;
                 const s = mobile ? (big ? rand(64, 80) : rand(38, 54)) : big ? rand(90, 115) : rand(48, 72);
-                const hand = { x: center + dir * size * 0.3, y: y + height * 0.45 };
+                const hand = { x: left + center + dir * size * 0.3, y: y + height * 0.45 };
                 flying.push(sendLeftover(stage, gen, {
                     html: stockingSvg(),
                     size: s,
@@ -825,7 +822,7 @@ export function startChristmasExtras(names, stage, forced = '') {
             // Un'animazione interrotta non deve bloccare le altre.
         }
         document.querySelectorAll('.ts-attore:not(.ts-pacco)').forEach((el) => {
-            if (!el.closest('.ts-pacco') && el.parentElement === document.body) el.remove();
+            if (!el.closest('.ts-pacco') && el.parentElement !== leftoverLayer) el.remove();
         });
         if (stage.gen === gen) stage.busy = false;
         schedule();

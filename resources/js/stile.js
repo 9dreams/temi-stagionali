@@ -3,7 +3,7 @@
 
 const CSS = `
 .ts-bottone {
-    position: fixed; bottom: 1rem; left: 1rem; z-index: 36;
+    position: fixed; bottom: calc(1rem + var(--ts-fondo, 0px)); left: calc(1rem + var(--ts-sinistra, 0px)); z-index: 36;
     display: inline-flex; align-items: center; justify-content: center;
     box-sizing: border-box; width: 2.25rem; height: 2.25rem; margin: 0; padding: 0;
     border: 1px solid var(--ts-bottone-bordo, rgb(255 255 255 / 0.15)); border-radius: 999px;

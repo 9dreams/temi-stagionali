@@ -8,6 +8,7 @@
 //
 // Un tema nuovo = una voce in Temi::TEMI (PHP) + un preset qui sotto.
 
+import { misuraPalco, togliPalco } from './palco.js';
 import { applicaStile } from './stile.js';
 
 const STORAGE_KEY = 'temi-stagionali-spenti';
@@ -819,6 +820,7 @@ export function start(root) {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         w = window.innerWidth;
         h = window.innerHeight;
+        misuraPalco(); // il bottoncino sta fuori dalle barre fisse
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -934,6 +936,7 @@ export function start(root) {
             extras?.setEnabled(false);
             extras?.destroy();
             snow?.destroy();
+            togliPalco();
             canvas.remove();
             button.remove();
             document.documentElement.classList.remove('ts-neve-attiva');

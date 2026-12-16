@@ -8,6 +8,8 @@
 // (70 su telefono). Solo a scheda visibile, mai in basso a sinistra (lì c'è il bottoncino che
 // spegne gli effetti, che spegne anche gli orsetti).
 
+import { misuraPalco, salePalco } from './palco.js';
+
 const rand = (min, max) => min + Math.random() * (max - min);
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -328,7 +330,7 @@ export function startBears(snow = null, stage = { busy: false, enabled: true, ge
     let lastBottom = 0;
 
     function position(bear, size) {
-        const w = window.innerWidth;
+        const { w } = misuraPalco();
         // Mai nei primi 90px a sinistra (bottoncino degli effetti).
         const min = 90;
         const max = Math.max(min, w - size - 12);
@@ -364,7 +366,7 @@ export function startBears(snow = null, stage = { busy: false, enabled: true, ge
         const size = window.innerWidth < 768 ? 92 : 128;
         const bear = createBear(size);
         position(bear, size);
-        document.body.appendChild(bear.el);
+        salePalco(bear.el);
 
         // Un clic sull'orsetto: saltello e torna giù subito.
         let dismissed = false;

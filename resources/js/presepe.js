@@ -9,6 +9,8 @@
 // Disegni originali in SVG; una sola scena a requestAnimationFrame, in coordinate della
 // finestra (position: fixed). Caricato da natale.js, condivide "stage".
 
+import { misuraPalco, salePalco } from './palco.js';
+
 export const NATIVITY_STAGES = ['pecore', 'stella', 'pastori', 'gesu', 'magi'];
 
 const rand = (min, max) => min + Math.random() * (max - min);
@@ -38,7 +40,7 @@ function layer(html, css) {
     el.innerHTML = html;
     const svg = el.querySelector('svg');
     if (svg) svg.style.cssText = 'width:100%;height:100%;display:block;overflow:visible';
-    document.body.appendChild(el);
+    salePalco(el);
 
     return el;
 }
@@ -300,11 +302,12 @@ function bleat(sheep) {
     if (sheep.jump > 0) return;
     sheep.jump = 1;
     const r = sheep.el.getBoundingClientRect();
+    const { left } = misuraPalco();
     const bubble = document.createElement('div');
     bubble.className = 'ts-attore ts-presepe';
     bubble.textContent = 'Beee!';
-    bubble.style.cssText = `position:fixed;left:${r.left + r.width * (sheep.dir > 0 ? 0.75 : 0.25)}px;top:${r.top - 6}px;z-index:38;pointer-events:none;transform:translate(-50%,-100%);font:600 13px/1 Inter,system-ui,sans-serif;color:#1a1210;background:#fff;border-radius:999px;padding:5px 9px;box-shadow:0 3px 8px rgba(0,0,0,.35)`;
-    document.body.appendChild(bubble);
+    bubble.style.cssText = `position:fixed;left:${r.left - left + r.width * (sheep.dir > 0 ? 0.75 : 0.25)}px;top:${r.top - 6}px;z-index:38;pointer-events:none;transform:translate(-50%,-100%);font:600 13px/1 Inter,system-ui,sans-serif;color:#1a1210;background:#fff;border-radius:999px;padding:5px 9px;box-shadow:0 3px 8px rgba(0,0,0,.35)`;
+    salePalco(bubble);
     bubble.animate?.([{ opacity: 0, transform: 'translate(-50%,-80%)' }, { opacity: 1, transform: 'translate(-50%,-100%)', offset: 0.15 }, { opacity: 1, offset: 0.8 }, { opacity: 0, transform: 'translate(-50%,-130%)' }], { duration: 1400 }).finished.then(() => bubble.remove(), () => bubble.remove());
 }
 
@@ -312,15 +315,15 @@ function bleat(sheep) {
 /* Stella cometa (canvas)                                             */
 /* ------------------------------------------------------------------ */
 
-function cometCanvas() {
+function cometCanvas(w, h) {
     const canvas = document.createElement('canvas');
     canvas.className = 'ts-attore ts-presepe';
     canvas.setAttribute('aria-hidden', 'true');
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = window.innerWidth * dpr;
-    canvas.height = window.innerHeight * dpr;
-    canvas.style.cssText = `position:fixed;left:0;top:0;width:${window.innerWidth}px;height:${window.innerHeight}px;z-index:38;pointer-events:none`;
-    document.body.appendChild(canvas);
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    canvas.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;z-index:38;pointer-events:none`;
+    salePalco(canvas);
     const ctx = canvas.getContext('2d');
     ctx.scale(dpr, dpr);
 
@@ -361,8 +364,7 @@ export async function presepe(stage, gen, parts) {
     const has = (p) => parts.includes(p);
     const mobile = window.innerWidth < 768;
     const s = mobile ? 0.62 : 1;
-    const w = window.innerWidth;
-    const h = window.innerHeight;
+    const { w, h } = misuraPalco();
     const withHut = has('stella') || has('pastori') || has('gesu') || has('magi');
     const family = has('pastori') || has('gesu') || has('magi');
     const all = [];
@@ -452,7 +454,7 @@ export async function presepe(stage, gen, parts) {
     // Stella cometa: da in alto a sinistra fin sopra la capanna, poi resta e brilla.
     let comet = null;
     if (has('stella') && hut) {
-        const { canvas, ctx } = cometCanvas();
+        const { canvas, ctx } = cometCanvas(w, h);
         all.push(canvas);
         const from = { x: rand(w * 0.04, w * 0.18), y: Math.max(mobile ? 90 : 120, h * 0.16) };
         const to = { x: hutLeft + hutW / 2, y: h - hutH - (mobile ? 34 : 56) };
@@ -530,7 +532,7 @@ export async function presepe(stage, gen, parts) {
             puff.className = 'ts-attore ts-presepe';
             const size = rand(2.5, 4.5) * (s + 0.3);
             puff.style.cssText = `position:fixed;left:${mouthX + rand(-4, 4)}px;top:${f.y - 4}px;width:${size}px;height:${size}px;border-radius:50%;background:#f4f7fb;z-index:38;pointer-events:none`;
-            document.body.appendChild(puff);
+            salePalco(puff);
             all.push(puff);
             puff.animate?.([{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${rand(-8, 8)}px, ${rand(-14, -6)}px)`, opacity: 0 }], { duration: rand(500, 800), easing: 'ease-out' }).finished.then(() => puff.remove(), () => puff.remove());
         }

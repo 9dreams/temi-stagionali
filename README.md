@@ -34,6 +34,16 @@ oppure su tutti quelli indicati in `cornici`, nella configurazione. Gli angoli a
 
 `data-no-regali` su un contenitore evita che ci finiscano sopra i pacchi della slitta.
 
+## Barre fisse
+
+Se il sito ha una barra di navigazione fissa in basso (di solito sul telefono) o un menu fisso a sinistra, va segnata con `data-barra`: personaggi, presepe e bottoncino si fermano dove comincia lei, invece di finirci dietro. Si misura da sola e quando è nascosta non conta.
+
+```blade
+<nav class="tabbar lg:hidden" data-barra>…</nav>
+```
+
+L'attributo va sull'elemento che si vede, non su un contenitore più grande.
+
 ## Configurazione
 
 ```bash
@@ -116,7 +126,7 @@ In basso a sinistra un bottoncino spegne e riaccende gli effetti; la scelta rest
 - Con `prefers-reduced-motion` non parte nulla.
 - Funziona con `wire:navigate` di Livewire.
 - `sfondo: auto` guarda il colore di sfondo di `html` e `body` quando la pagina si apre, non le immagini. Se sbaglia, si indica a mano.
-- Livelli (`z-index`): 34-38. Testate e finestre del sito vanno tenute sopra.
+- Livelli (`z-index`): 34-37. Testate e finestre del sito vanno tenute sopra.
 - Il server deve passare a Laravel i `.js` che non trova in `public/` (`try_files $uri /index.php?$query_string`).
 
 ## Sviluppo
